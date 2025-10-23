@@ -1,0 +1,677 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from PIL import Image
+from customtkinter import *
+import os
+
+# Read data from CSV file
+csv_path = "D:\\IP Project.csv"
+
+# Check if CSV exists, if not create a default one
+if not os.path.exists(csv_path):
+    # Create default data if CSV doesn't exist
+    default_data = [{
+        'Name': 'Squid Game',
+        'Genre': 'Drama/Thriller',
+        'IMDb Rating': 8.0,
+        'No of Seasons': 3,
+        'Views(Millions)': 600,
+        'Revenue(Millions)': 900,
+        'Description': 'Squid Game is a survival drama series in which a group of people with massive debts are invited to play a series of children\'s games for a life-changing cash prize.',
+        'Image': "D:\\SREEHARI K XII B\\PROJECT\\Images\\Squid Game.png"
+    }]
+    pd.DataFrame(default_data).to_csv(csv_path, index=False)
+
+# Load data from CSV
+df = pd.read_csv(csv_path)
+
+# Convert DataFrame rows to list of dictionaries for easy access
+series_list = df.to_dict('records')
+
+def reload_data():
+    """Reload data from CSV file"""
+    global df, series_list
+    df = pd.read_csv(csv_path)
+    series_list = df.to_dict('records')
+
+def save_data():
+    """Save DataFrame to CSV file"""
+    df.to_csv(csv_path, index=False)
+
+def center_window(window, width, height):
+    """Centers any window on the screen without changing its size"""
+    screen_width = window.winfo_screenwidth()
+    screen_height = window.winfo_screenheight()
+    x = (screen_width // 2) - (width // 2)
+    y = (screen_height // 2) - (height // 2)
+    window.geometry(f'{width}x{height}+{x}+{y}')
+
+ct = CTk()
+ct.geometry('340x440')
+ct.title("Login Page")
+ct.configure(fg_color="#0f0f0f")
+ct.resizable(False, False)
+center_window(ct, 340, 440)
+
+frame = CTkFrame(ct, fg_color="#1a1a1a")
+frame.pack(fill='both', expand=True, padx=20, pady=20)
+
+login = CTkLabel(frame, text='LOGIN', fg_color="#1a1a1a", text_color="#f5c518", font=('Arial', 30))
+login.pack(pady=(10, 30))
+
+login_entry = CTkEntry(frame, font=('Arial', 16))
+login_entry.pack(pady=(0, 5))
+login_entry.bind('<Return>', lambda e: password_entry.focus())
+ct.after(100, login_entry.focus)
+
+id_label = CTkLabel(frame, text='LOGIN ID', fg_color="#1a1a1a", text_color="#f5c518", font=('Arial', 10))
+id_label.pack(pady=(0, 5))
+
+password_entry = CTkEntry(frame, font=('Arial', 16), show="*")
+password_entry.pack(pady=(0, 5))
+password_entry.bind('<Return>', lambda e: on_button())
+
+password_label = CTkLabel(frame, text='PASSWORD', fg_color="#1a1a1a", text_color="#f5c518", font=('Arial', 10))
+password_label.pack(pady=(0, 15))
+
+message_label = None
+
+def on_button():
+    global message_label
+    login = login_entry.get()
+    password = password_entry.get()
+
+    if message_label:
+        message_label.destroy()
+
+    if login == "admin" and password == "pass":
+        message = "Access Granted"
+        color = "green"
+        New_Win()
+    elif login != "admin" and password == "pass":
+        message = "Invalid Login ID"
+        color = "red"
+    elif login == "admin" and password != "pass":
+        message = "Incorrect Password"
+        color = "red"
+    else:
+        message = "Invalid Credentials"
+        color = "red"
+    
+    message_label = CTkLabel(frame, text=message, text_color=color, font=('Arial', 12, 'bold'))
+    message_label.pack(pady=10)
+    
+login_button = CTkButton(frame, text="Login", command=on_button, fg_color="#f5c518", text_color="#0f0f0f", hover_color="#e6b800")
+login_button.pack(pady=10)
+
+def New_Win():
+    if login_entry.get() == 'admin' and password_entry.get() == 'pass':
+        ct.iconify()
+        global n
+        n = CTkToplevel()
+        n.geometry('500x600')
+        n.configure(fg_color="#0f0f0f")
+        n.title('TV Series Database')
+        center_window(n, 500, 600)
+
+        CTkLabel(n, text="TV Series Database", font=("Arial", 24, "bold"), 
+                text_color="#f5c518").pack(pady=(10, 5))
+        CTkLabel(n, text="Select an option to explore", font=("Arial", 16), 
+                text_color="#ffffff").pack(pady=(0, 10))
+
+        scroll_frame = CTkScrollableFrame(n, fg_color="#1a1a1a")
+        scroll_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+        def choice_Series():
+            n.iconify()
+            series_win = CTkToplevel()
+            series_win.geometry("500x600")
+            series_win.title("Series List")
+            series_win.configure(fg_color="#0f0f0f")
+            center_window(series_win, 500, 600)
+
+            CTkLabel(series_win, text="TV Series Database", font=("Arial", 24, "bold"), 
+                    text_color="#f5c518").pack(pady=(10, 5))
+            CTkLabel(series_win, text="Select the series you want to see the details for", 
+                    font=("Arial", 16), text_color="#ffffff").pack(pady=(0, 10))
+
+            scroll = CTkScrollableFrame(series_win, fg_color="#1a1a1a")
+            scroll.pack(fill="both", expand=True, padx=10, pady=(10, 60))
+
+            def show_details_generic(series_name):
+                series_win.iconify()
+                
+                # Find series from list
+                series = None
+                for s in series_list:
+                    if s['Name'] == series_name:
+                        series = s
+                        break
+                
+                if series is None:
+                    return
+                        
+                details_win = CTkToplevel()
+                details_win.geometry("700x600")
+                details_win.title(series['Name'])
+                details_win.configure(fg_color="#0f0f0f")
+                center_window(details_win, 700, 600)
+
+                CTkLabel(details_win, text=series['Name'], text_color="#f5c518", 
+                        font=("Arial", 24, "bold")).pack(pady=(15, 10))
+
+                content_frame = CTkFrame(details_win, fg_color="#0f0f0f")
+                content_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+                image_frame = CTkFrame(content_frame, fg_color="#1a1a1a", width=250, height=350)
+                image_frame.pack(side="left", padx=(0, 20), pady=10)
+                image_frame.pack_propagate(False)
+
+                try:
+                    img = Image.open(series['Image'])
+                    img = img.resize((230, 330), Image.Resampling.LANCZOS)
+                    photo = CTkImage(light_image=img, dark_image=img, size=(230, 330))
+                    img_label = CTkLabel(image_frame, image=photo, text="")
+                    img_label.image = photo
+                    img_label.pack(pady=10)
+                except:
+                    CTkLabel(image_frame, text="Image\nNot\nAvailable", 
+                            text_color="#666666", font=("Arial", 18)).pack(expand=True)
+
+                details_frame = CTkFrame(content_frame, fg_color="#1a1a1a")
+                details_frame.pack(side="left", fill="both", expand=True, pady=10)
+
+                CTkLabel(details_frame, text="Details", text_color="#f5c518", 
+                        font=("Arial", 18, "bold"), anchor="w").pack(pady=(10, 5), padx=15, anchor="w")
+                
+                details_text = (
+                    f"Genre: {series['Genre']}\n\n"
+                    f"IMDb Rating: ⭐ {series['IMDb Rating']}/10\n\n"
+                    f"Seasons: {series['No of Seasons']}\n\n"
+                    f"Views: {series['Views(Millions)']} Million\n\n"
+                    f"Revenue: ${series['Revenue(Millions)']} Million"
+                )
+                
+                CTkLabel(details_frame, text=details_text, text_color="#ffffff", 
+                        font=("Arial", 14), justify="left", anchor="w").pack(pady=5, padx=15, anchor="w")
+
+                desc_frame = CTkFrame(details_win, fg_color="#1a1a1a")
+                desc_frame.pack(fill="both", padx=20, pady=(0, 10))
+
+                CTkLabel(desc_frame, text="Description", text_color="#f5c518", 
+                        font=("Arial", 16, "bold"), anchor="w").pack(pady=(10, 5), padx=15, anchor="w")
+                
+                CTkLabel(desc_frame, text=series['Description'], text_color="#cccccc", 
+                        font=("Arial", 13), wraplength=640, justify="left", 
+                        anchor="w").pack(pady=(0, 15), padx=15, anchor="w")
+
+                def back_to_series_list():
+                    details_win.destroy()
+                    series_win.deiconify()
+                
+                CTkButton(details_win, text="← Back", fg_color="#f5c518", 
+                         text_color="#0f0f0f", hover_color="#e6b800",
+                         command=back_to_series_list).pack(pady=(0, 15))
+            
+            reload_data()
+            for s in series_list:
+                CTkButton(scroll, text=s['Name'], fg_color="#f5c518", text_color="#0f0f0f", 
+                         hover_color="#e6b800",
+                         command=lambda name=s['Name']: show_details_generic(name)).pack(pady=5)
+                
+            def go_back():
+                series_win.destroy()
+                n.deiconify()
+
+            CTkButton(series_win, text="← Go Back", fg_color="#f5c518",
+                     text_color="#0f0f0f", hover_color="#e6b800",
+                     font=("Arial", 14), command=go_back).pack(side="bottom", pady=10)
+
+        def choice_Display_Data():
+            n.iconify()
+            data_window = CTkToplevel()
+            data_window.geometry("1000x500")
+            data_window.title("TV Series Data")
+            data_window.configure(fg_color="#0f0f0f")
+            center_window(data_window, 1000, 500)
+
+            CTkLabel(data_window, text="TV Series DataFrame", 
+                    text_color="#f5c518", font=("Arial", 22, "bold")).pack(pady=10)
+            
+            scroll = CTkScrollableFrame(data_window, fg_color="#1a1a1a")
+            scroll.pack(fill="both", expand=True, padx=10, pady=10)
+
+            reload_data()
+            display_df = df.drop(['Image', 'Description'], axis=1, errors='ignore')
+            data = display_df.to_string(index=False)
+
+            CTkLabel(scroll, text=data, text_color="white",
+                    font=("Consolas", 14), justify="left").pack(pady=10)
+            
+            def go_back():
+                data_window.destroy()
+                n.deiconify()
+
+            CTkButton(data_window, text="← Go Back", fg_color="#f5c518", 
+                     text_color="#0f0f0f", hover_color="#e6b800", 
+                     font=("Arial", 14), command=go_back).pack(pady=10)
+            
+        def choice_Views():
+            reload_data()
+            plt.style.use('dark_background')
+            plt.figure(figsize=(10, 6))
+            plt.barh(df['Name'], df['Views(Millions)'], color='#17a2b8')
+            plt.xlabel('Views (in Millions)', fontsize=14)
+            plt.ylabel('TV Series', fontsize=14)
+            plt.title('Viewership of TV Series', fontsize=16)
+            plt.grid(axis='x', linestyle='--', alpha=0.7)
+            plt.tight_layout()
+    
+            fig = plt.gcf()
+            fig.canvas.manager.window.wm_geometry("+%d+%d" % (
+                (fig.canvas.manager.window.winfo_screenwidth() - 1000) // 2,
+                (fig.canvas.manager.window.winfo_screenheight() - 600) // 2
+            ))
+            plt.show()
+    
+        def choice_Rating():
+            reload_data()
+            plt.style.use('dark_background')
+            plt.figure(figsize=(10, 6))
+            plt.barh(df['Name'], df['IMDb Rating'], color='#20c997')
+            plt.xlabel('IMDb Rating', fontsize=14)
+            plt.ylabel('TV Series', fontsize=14)
+            plt.title('IMDb Ratings of TV Series', fontsize=16)
+            plt.xlim(0, 10)
+            plt.tight_layout()
+    
+            fig = plt.gcf()
+            fig.canvas.manager.window.wm_geometry("+%d+%d" % (
+                (fig.canvas.manager.window.winfo_screenwidth() - 1000) // 2,
+                (fig.canvas.manager.window.winfo_screenheight() - 600) // 2
+            ))
+            plt.show()
+    
+        def choice_Revenue():
+            reload_data()
+            plt.style.use('dark_background')
+            plt.figure(figsize=(10, 6))
+            plt.barh(df['Name'], df['Revenue(Millions)'], color='#ff6f61')
+            plt.xlabel('Revenue (in Millions)', fontsize=14)
+            plt.ylabel('TV Series', fontsize=14)
+            plt.title('Revenue of TV Series', fontsize=16)
+            plt.tight_layout()
+    
+            fig = plt.gcf()
+            fig.canvas.manager.window.wm_geometry("+%d+%d" % (
+                (fig.canvas.manager.window.winfo_screenwidth() - 1000) // 2,
+                (fig.canvas.manager.window.winfo_screenheight() - 600) // 2
+            ))
+            plt.show()
+
+        def choice_Add():
+            n.iconify()
+            add_win = CTkToplevel()
+            add_win.geometry("600x700")
+            add_win.title("Add New Series")
+            add_win.configure(fg_color="#0f0f0f")
+            center_window(add_win, 600, 700)
+
+            CTkLabel(add_win, text="Add New Series", font=("Arial", 24, "bold"), 
+                    text_color="#f5c518").pack(pady=(15, 20))
+
+            form_frame = CTkScrollableFrame(add_win, fg_color="#1a1a1a")
+            form_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+            # Form fields
+            CTkLabel(form_frame, text="Series Name:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            name_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            name_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Genre:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            genre_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            genre_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="IMDb Rating (0-10):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            rating_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            rating_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Number of Seasons:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            seasons_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            seasons_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Views (in Millions):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            views_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            views_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Revenue (in Millions):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            revenue_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            revenue_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Image Path:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            image_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            image_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Description:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            desc_text = CTkTextbox(form_frame, font=("Arial", 12), width=500, height=100)
+            desc_text.pack(pady=(0, 20), padx=10)
+
+            status_label = CTkLabel(form_frame, text="", font=("Arial", 12, "bold"))
+            status_label.pack(pady=5)
+
+            def add_series():
+                global df, series_list
+                try:
+                    name = name_entry.get().strip()
+                    genre = genre_entry.get().strip()
+                    rating = float(rating_entry.get().strip())
+                    seasons = int(seasons_entry.get().strip())
+                    views = float(views_entry.get().strip())
+                    revenue = float(revenue_entry.get().strip())
+                    image = image_entry.get().strip()
+                    description = desc_text.get("1.0", "end-1c").strip()
+
+                    if not name or not genre or not description:
+                        status_label.configure(text="Please fill all required fields!", text_color="red")
+                        return
+
+                    # Check if series already exists
+                    if name in df['Name'].values:
+                        status_label.configure(text="Series already exists!", text_color="red")
+                        return
+
+                    # Add new series
+                    new_series = {
+                        'Name': name,
+                        'Genre': genre,
+                        'IMDb Rating': rating,
+                        'No of Seasons': seasons,
+                        'Views(Millions)': views,
+                        'Revenue(Millions)': revenue,
+                        'Image': image,
+                        'Description': description
+                    }
+                    
+                    df = pd.concat([df, pd.DataFrame([new_series])], ignore_index=True)
+                    save_data()
+                    reload_data()
+
+                    status_label.configure(text=f"✓ '{name}' added successfully!", text_color="green")
+                    
+                    # Clear form
+                    name_entry.delete(0, 'end')
+                    genre_entry.delete(0, 'end')
+                    rating_entry.delete(0, 'end')
+                    seasons_entry.delete(0, 'end')
+                    views_entry.delete(0, 'end')
+                    revenue_entry.delete(0, 'end')
+                    image_entry.delete(0, 'end')
+                    desc_text.delete("1.0", "end")
+
+                except ValueError:
+                    status_label.configure(text="Please enter valid numbers for rating, seasons, views, and revenue!", 
+                                         text_color="red")
+                except Exception as e:
+                    status_label.configure(text=f"Error: {str(e)}", text_color="red")
+
+            button_frame = CTkFrame(add_win, fg_color="#0f0f0f")
+            button_frame.pack(pady=15)
+
+            CTkButton(button_frame, text="Add Series", fg_color="#28a745", 
+                     text_color="white", hover_color="#218838",
+                     font=("Arial", 14), width=150, command=add_series).pack(side="left", padx=10)
+
+            def go_back():
+                add_win.destroy()
+                n.deiconify()
+
+            CTkButton(button_frame, text="← Go Back", fg_color="#f5c518",
+                     text_color="#0f0f0f", hover_color="#e6b800",
+                     font=("Arial", 14), width=150, command=go_back).pack(side="left", padx=10)
+
+        def choice_Update():
+            n.iconify()
+            update_win = CTkToplevel()
+            update_win.geometry("600x750")
+            update_win.title("Update Series")
+            update_win.configure(fg_color="#0f0f0f")
+            center_window(update_win, 600, 750)
+
+            CTkLabel(update_win, text="Update Series", font=("Arial", 24, "bold"), 
+                    text_color="#f5c518").pack(pady=(15, 10))
+
+            form_frame = CTkScrollableFrame(update_win, fg_color="#1a1a1a")
+            form_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+            # Series selection
+            CTkLabel(form_frame, text="Select Series to Update:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            
+            reload_data()
+            series_names = df['Name'].tolist()
+            series_var = StringVar(value=series_names[0] if series_names else "")
+            series_dropdown = CTkComboBox(form_frame, values=series_names, variable=series_var,
+                                         font=("Arial", 14), width=500, state="readonly")
+            series_dropdown.pack(pady=(0, 15), padx=10)
+
+            # Form fields
+            CTkLabel(form_frame, text="Genre:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            genre_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            genre_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="IMDb Rating (0-10):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            rating_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            rating_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Number of Seasons:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            seasons_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            seasons_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Views (in Millions):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            views_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            views_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Revenue (in Millions):", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            revenue_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            revenue_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Image Path:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            image_entry = CTkEntry(form_frame, font=("Arial", 14), width=500)
+            image_entry.pack(pady=(0, 10), padx=10)
+
+            CTkLabel(form_frame, text="Description:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(10, 5), anchor="w", padx=10)
+            desc_text = CTkTextbox(form_frame, font=("Arial", 12), width=500, height=100)
+            desc_text.pack(pady=(0, 20), padx=10)
+
+            status_label = CTkLabel(form_frame, text="", font=("Arial", 12, "bold"))
+            status_label.pack(pady=5)
+
+            def load_series_data(*args):
+                selected = series_var.get()
+                if selected in df['Name'].values:
+                    series_data = df[df['Name'] == selected].iloc[0]
+                    genre_entry.delete(0, 'end')
+                    genre_entry.insert(0, series_data['Genre'])
+                    rating_entry.delete(0, 'end')
+                    rating_entry.insert(0, str(series_data['IMDb Rating']))
+                    seasons_entry.delete(0, 'end')
+                    seasons_entry.insert(0, str(series_data['No of Seasons']))
+                    views_entry.delete(0, 'end')
+                    views_entry.insert(0, str(series_data['Views(Millions)']))
+                    revenue_entry.delete(0, 'end')
+                    revenue_entry.insert(0, str(series_data['Revenue(Millions)']))
+                    image_entry.delete(0, 'end')
+                    image_entry.insert(0, series_data['Image'])
+                    desc_text.delete("1.0", "end")
+                    desc_text.insert("1.0", series_data['Description'])
+
+            series_dropdown.configure(command=load_series_data)
+            load_series_data()
+
+            def update_series():
+                global df
+                try:
+                    selected = series_var.get()
+                    genre = genre_entry.get().strip()
+                    rating = float(rating_entry.get().strip())
+                    seasons = int(seasons_entry.get().strip())
+                    views = float(views_entry.get().strip())
+                    revenue = float(revenue_entry.get().strip())
+                    image = image_entry.get().strip()
+                    description = desc_text.get("1.0", "end-1c").strip()
+
+                    if not genre or not description:
+                        status_label.configure(text="Please fill all required fields!", text_color="red")
+                        return
+
+                    # Update series
+                    df.loc[df['Name'] == selected, 'Genre'] = genre
+                    df.loc[df['Name'] == selected, 'IMDb Rating'] = rating
+                    df.loc[df['Name'] == selected, 'No of Seasons'] = seasons
+                    df.loc[df['Name'] == selected, 'Views(Millions)'] = views
+                    df.loc[df['Name'] == selected, 'Revenue(Millions)'] = revenue
+                    df.loc[df['Name'] == selected, 'Image'] = image
+                    df.loc[df['Name'] == selected, 'Description'] = description
+
+                    save_data()
+                    reload_data()
+
+                    status_label.configure(text=f"✓ '{selected}' updated successfully!", text_color="green")
+
+                except ValueError:
+                    status_label.configure(text="Please enter valid numbers for rating, seasons, views, and revenue!", 
+                                         text_color="red")
+                except Exception as e:
+                    status_label.configure(text=f"Error: {str(e)}", text_color="red")
+
+            button_frame = CTkFrame(update_win, fg_color="#0f0f0f")
+            button_frame.pack(pady=15)
+
+            CTkButton(button_frame, text="Update Series", fg_color="#007bff", 
+                     text_color="white", hover_color="#0056b3",
+                     font=("Arial", 14), width=150, command=update_series).pack(side="left", padx=10)
+
+            def go_back():
+                update_win.destroy()
+                n.deiconify()
+
+            CTkButton(button_frame, text="← Go Back", fg_color="#f5c518",
+                     text_color="#0f0f0f", hover_color="#e6b800",
+                     font=("Arial", 14), width=150, command=go_back).pack(side="left", padx=10)
+
+        def choice_Delete():
+            n.iconify()
+            delete_win = CTkToplevel()
+            delete_win.geometry("500x400")
+            delete_win.title("Delete Series")
+            delete_win.configure(fg_color="#0f0f0f")
+            center_window(delete_win, 500, 400)
+
+            CTkLabel(delete_win, text="Delete Series", font=("Arial", 24, "bold"), 
+                    text_color="#f5c518").pack(pady=(15, 20))
+
+            form_frame = CTkFrame(delete_win, fg_color="#1a1a1a")
+            form_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+            CTkLabel(form_frame, text="Select Series to Delete:", text_color="#f5c518", 
+                    font=("Arial", 14, "bold")).pack(pady=(20, 10))
+            
+            reload_data()
+            series_names = df['Name'].tolist()
+            series_var = StringVar(value=series_names[0] if series_names else "")
+            series_dropdown = CTkComboBox(form_frame, values=series_names, variable=series_var,
+                                         font=("Arial", 14), width=400, state="readonly")
+            series_dropdown.pack(pady=(0, 20))
+
+            warning_label = CTkLabel(form_frame, text="⚠️ Warning: This action cannot be undone!", 
+                                   text_color="#ff6f61", font=("Arial", 12, "bold"))
+            warning_label.pack(pady=10)
+
+            status_label = CTkLabel(form_frame, text="", font=("Arial", 12, "bold"))
+            status_label.pack(pady=10)
+
+            def delete_series():
+                global df
+                selected = series_var.get()
+                
+                # Confirmation dialog
+                confirm_win = CTkToplevel()
+                confirm_win.geometry("400x200")
+                confirm_win.title("Confirm Delete")
+                confirm_win.configure(fg_color="#0f0f0f")
+                center_window(confirm_win, 400, 200)
+                confirm_win.grab_set()
+
+                CTkLabel(confirm_win, text="Are you sure?", font=("Arial", 20, "bold"), 
+                        text_color="#f5c518").pack(pady=(20, 10))
+                CTkLabel(confirm_win, text=f"Delete '{selected}'?", font=("Arial", 14), 
+                        text_color="white").pack(pady=10)
+
+                def confirm_delete():
+                    global df
+                    try:
+                        df = df[df['Name'] != selected]
+                        save_data()
+                        reload_data()
+                        
+                        confirm_win.destroy()
+                        status_label.configure(text=f"✓ '{selected}' deleted successfully!", 
+                                             text_color="green")
+                        
+                        # Update dropdown
+                        new_series_names = df['Name'].tolist()
+                        if new_series_names:
+                            series_dropdown.configure(values=new_series_names)
+                            series_var.set(new_series_names[0])
+                        else:
+                            series_dropdown.configure(values=["No series available"])
+                            series_var.set("No series available")
+                    except Exception as e:
+                        confirm_win.destroy()
+                        status_label.configure(text=f"Error: {str(e)}", text_color="red")
+
+                def cancel_delete():
+                    confirm_win.destroy()
+
+                btn_frame = CTkFrame(confirm_win, fg_color="#0f0f0f")
+                btn_frame.pack(pady=20)
+
+                CTkButton(btn_frame, text="Yes, Delete", fg_color="#dc3545", 
+                         text_color="white", hover_color="#c82333",
+                         font=("Arial", 14), width=120, 
+                         command=confirm_delete).pack(side="left", padx=10)
+                
+                CTkButton(btn_frame, text="Cancel", fg_color="#6c757d", 
+                         text_color="white", hover_color="#5a6268",
+                         font=("Arial", 14), width=120, 
+                         command=cancel_delete).pack(side="left", padx=10)
+
+            button_frame = CTkFrame(delete_win, fg_color="#0f0f0f")
+            button_frame.pack(pady=15)
+
+            CTkButton(button_frame, text="Delete Series", fg_color="#dc3545", 
+                     text_color="white", hover_color="#c82333",
+                     font=("Arial", 14), width=150, command=delete_series).pack(side="left", padx=10)
+
+            def go_back():
+                delete_win.destroy()
+                n.deiconify()
+
+            CTkButton(button_frame, text="← Go Back", fg_color="#f5c518",
+                     text_color="#0f0f0f", hover_color="#e6b800",
+                     font=("Arial", 14), width=150, command=go_back).pack(side="left", padx=10)
